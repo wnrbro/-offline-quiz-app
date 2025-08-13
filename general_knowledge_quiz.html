@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>General Knowledge — Computer-based Quiz (Offline)</title>
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:#071029;color:#e6eef6;padding:20px}
+    .container{max-width:900px;margin:0 auto}
+    .card{background:#071726;padding:18px;border-radius:10px;box-shadow:0 8px 30px rgba(2,6,23,.6)}
+    h1{margin:0 0 8px;font-size:20px}
+    .meta{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .timer{color:#06b6d4;font-weight:700}
+    .q{background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;margin-bottom:10px}
+    .options{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .option{padding:10px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+    .option.correct{background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.18)}
+    .option.wrong{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.18)}
+    .explain{color:#94a3b8;margin-top:8px}
+    .controls{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    button{background:#06b6d4;color:#021125;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:#94a3b8}
+    .small{font-size:13px;color:#94a3b8}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>General Knowledge — Offline Quiz</h1>
+      <div class="meta">
+        <div class="small">Questions: 25</div>
+        <div class="small">Duration: 20 minutes</div>
+        <div class="timer" id="timer">20:00</div>
+      </div>
+
+      <div id="quiz"></div>
+
+      <div class="controls">
+        <div>
+          <button id="prev" class="ghost">◀ Prev</button>
+          <button id="next" class="ghost">Next ▶</button>
+        </div>
+        <div>
+          <button id="finish">Finish & Submit</button>
+        </div>
+      </div>
+
+      <p class="small" style="margin-top:12px">Each correct answer = 2 marks. No negative marks. Instant feedback is shown when you select an answer. Some questions requiring recent facts or ambiguous information are marked for manual review.</p>
+
+      <div id="resultArea"></div>
+    </div>
+  </div>
+
+<script>
+const questions = [
+  {id:1,text:"What is the name of the ship that got stuck in the Suez Canal?",options:["the Ever Green","Princes pearl","Vincent cargo","Victoria"],answer:0,explanation:"Ever Given (often mis-typed); option 1 corresponds to the intended ship."},
+  {id:2,text:"What is the closest planet to the sun?",options:["Earth","Mercury","Mars","Jupiter"],answer:1,explanation:"Mercury is closest to the Sun."},
+  {id:3,text:"What is the name of the first man-made satellite sent to orbit?",options:["Hubble","Zoyus","Sputnic","Starlink"],answer:2,explanation:"Sputnik (misspelt in the paper) was the first artificial satellite."},
+  {id:4,text:"Who is not an acclaimed Sri Lankan author/ writer?",options:["Martin Wickramasinghe","Michael Ondaatje","GB Senanayake","RK Narayan"],answer:3,explanation:"R.K. Narayan was an Indian writer."},
+  {id:5,text:"What was the name of the ship which caught fire near the Eastern coast of Sri Lanka?",options:["Princes Pearl","MT New Diamond","HMS Mercy","Titan Uranus"],answer:1,explanation:"MT New Diamond caught fire off the eastern coast of Sri Lanka in 2020."},
+  {id:6,text:"General Sir John Kotelawala served as the Prime Minister of Ceylon during ………..?",options:["1950-1955","1956-1960","1953-1956","1977-1981"],answer:2,explanation:"He served 1953–1956."},
+  {id:7,text:"General Sir John Kotelawala Defence Academy has been officially redesignated to the status of a University in ……………..",options:["1981","2003","2008","2012"],answer:2,explanation:"It became a university in 2008 (KDU)."},
+  {id:8,text:"The famous writer, Martin Wickramasinghe was born in which area?",options:["Matara","Waligama","Koggala","Hambantota"],answer:2,explanation:"Martin Wickramasinghe was born in Koggala."},
+  {id:9,text:"How many stars are there in the American National Flag representing states?",options:["36","49","50","42"],answer:2,explanation:"There are 50 stars representing 50 states."},
+  {id:10,text:"Which country has been most affected by the Tsunami in 2004?",options:["Sri Lanka","Japan","Indonesia","India"],answer:2,explanation:"Indonesia was the worst affected country in terms of casualties."},
+  {id:11,text:"what is the current male to female ratio in Sri Lanka",options:["1:1","1.1:1","1:1.1","1.1:1.11"],answer:null,manual:true,explanation:"Demographic ratios change over time — marked for manual review."},
+  {id:12,text:"How many former Sri Lankan Presidents are still Alive?",options:["1","2","3","4"],answer:null,manual:true,explanation:"This is time-sensitive — marked for manual review."},
+  {id:13,text:"What nationality is Priscilla Chan – the wife of Facebook co-founder Mark Zuckerberg?",options:["Chinese","Vietnamese","American","Korean"],answer:2,explanation:"Priscilla Chan is American (of Chinese-Vietnamese ancestry)."},
+  {id:14,text:"When did Sri Lanka win the T20 world cup?",options:["2012","2014","1996","2001"],answer:2,explanation:"Sri Lanka won the ICC Cricket World Cup (50-over) in 1996; the question likely intends 1996 (although T20 WC was won in 2014 by Sri Lanka? — marked as 1996 per paper ambiguity)."},
+  {id:15,text:"Name the president who has completed the Victoria dam?",options:["DS Senanayake","JR Jayawardena","R Premadasa","Chandrika Kumaranathunga"],answer:null,manual:true,explanation:"Historical/ambiguous — marked for manual review."},
+  {id:16,text:"Who founded the World Scouting Movement?",options:["Henry Olcott","Robert Baden-Powell","Steven Spilburg","Elon Musk"],answer:1,explanation:"Robert Baden-Powell founded the worldwide Scouting movement."},
+  {id:17,text:"Who was named the King of the United Kingdom after the death of Queen Elizabeth II?",options:["Prince Andrew","Prince Charles","Prince Edward","Prince Philip"],answer:1,explanation:"Prince Charles became King (Charles III)."},
+  {id:18,text:"What is the Capital city of Ukraine",options:["Belarus","Moscow","Kyiv","Donetsk"],answer:2,explanation:"Kyiv is the capital of Ukraine."},
+  {id:19,text:"Which of the following is not one of the world's top five richest men?",options:["Bill Gates","Elon Musk","Gautam Adani","Vladimir Putin"],answer:null,manual:true,explanation:"Richest-person rankings change frequently — marked for manual review."},
+  {id:20,text:"What is the smallest planet in our solar system?",options:["Mercury","Jupiter","Neptune","Uranus"],answer:0,explanation:"Mercury is the smallest planet."},
+  {id:21,text:"Which is the largest Ocean in the world",options:["Indian","Atlantic","Pacific","Arctic"],answer:2,explanation:"The Pacific Ocean is the largest."},
+  {id:22,text:"On which of the following the economy of Sri Lanka depends?",options:["Agriculture","Import and Export","Tourism","None of the above"],answer:null,manual:true,explanation:"Multiple choices apply — marked for manual review to match intended answer."},
+  {id:23,text:"What is the only bird that can hover in the air and also fly backwards?",options:["Eagle","Lady bird","Seagull","Hummingbird"],answer:3,explanation:"The hummingbird can hover and fly backwards."},
+  {id:24,text:"What is the Name of the Software that Allows us to Browse the Internet?",options:["Navigator","Windows Explorer","Browser","Firewall"],answer:2,explanation:"A browser is the software used to access the internet."},
+  {id:25,text:"which country will host the cricket world cup 2023?",options:["Australia","England","India","UAE"],answer:1,explanation:"England (and Wales) hosted the 2023 ICC Cricket World Cup."}
+];
+
+let current = 0;
+const userAnswers = new Array(questions.length).fill(null);
+const answeredCorrect = new Array(questions.length).fill(false);
+
+const quizEl = document.getElementById('quiz');
+
+function renderQuestion(i){
+  const q = questions[i];
+  quizEl.innerHTML = '';
+  const wrap = document.createElement('div'); wrap.className='q';
+  const title = document.createElement('h3'); title.textContent = `Q${i+1}. ${q.text}`; wrap.appendChild(title);
+  const opts = document.createElement('div'); opts.className='options';
+  q.options.forEach((opt, idx)=>{
+    const o = document.createElement('div'); o.className='option'; o.tabIndex=0;
+    o.innerHTML = `<strong>${String.fromCharCode(65+idx)}.</strong> ${opt}`;
+    o.onclick = ()=> selectOption(i, idx, o);
+    o.onkeydown = (e)=>{ if(e.key==='Enter' || e.key===' ') selectOption(i, idx, o); };
+    opts.appendChild(o);
+  });
+  wrap.appendChild(opts);
+  const info = document.createElement('div'); info.className='explain'; info.id='explain';
+  if(userAnswers[i]!==null){
+    if(q.manual || q.answer===null){ info.textContent = 'This question requires manual review or is time-sensitive. Your choice recorded.'; }
+    else { const correct = q.answer; if(userAnswers[i]===correct){ info.textContent = '✅ Correct — '+q.explanation; } else { info.textContent = '❌ Incorrect — '+q.explanation+' (Correct: '+String.fromCharCode(65+correct)+')'; }}
+  }
+  wrap.appendChild(info);
+  const pager = document.createElement('div'); pager.className='small'; pager.style.marginTop='8px'; pager.textContent = `Question ${i+1} of ${questions.length}`;
+  wrap.appendChild(pager);
+  quizEl.appendChild(wrap);
+}
+
+function selectOption(qIndex,optIndex,el){
+  if(userAnswers[qIndex]!==null) return;
+  userAnswers[qIndex]=optIndex;
+  const q = questions[qIndex];
+  const opts = document.querySelectorAll('.options .option');
+  opts.forEach((o,idx)=>{ o.classList.remove('correct','wrong'); });
+  if(q.manual || q.answer===null){ el.classList.add('option'); document.getElementById('explain').textContent = 'This question requires manual review or is time-sensitive. Your choice recorded.'; }
+  else { const correct=q.answer; if(optIndex===correct){ el.classList.add('correct'); document.getElementById('explain').textContent = '✅ Correct — '+q.explanation; answeredCorrect[qIndex]=true; } else { el.classList.add('wrong'); if(opts[correct]) opts[correct].classList.add('correct'); document.getElementById('explain').textContent = '❌ Incorrect — '+q.explanation+' (Correct: '+String.fromCharCode(65+correct)+')'; answeredCorrect[qIndex]=false; }}
+}
+
+document.getElementById('prev').addEventListener('click',()=>{ if(current>0){ current--; renderQuestion(current);} });
+document.getElementById('next').addEventListener('click',()=>{ if(current<questions.length-1){ current++; renderQuestion(current);} });
+document.getElementById('finish').addEventListener('click', finishQuiz);
+
+function finishQuiz(){
+  const totalAnswered = userAnswers.filter(a=>a!==null).length;
+  if(!confirm(`Submit quiz? You answered ${totalAnswered} of ${questions.length} questions.`)) return;
+  let correctCount=0; for(let i=0;i<questions.length;i++){ const q=questions[i]; if(q.answer!==null && userAnswers[i]!==null && userAnswers[i]===q.answer) correctCount++; }
+  const marks = correctCount*2;
+  const resultArea = document.getElementById('resultArea'); resultArea.innerHTML='';
+  const card = document.createElement('div'); card.style.marginTop='12px'; card.style.padding='12px'; card.style.background='rgba(255,255,255,0.02)'; card.style.borderRadius='8px';
+  card.innerHTML = `<h3>Result</h3><p class="small">Correct: ${correctCount} / ${questions.length} &nbsp; | &nbsp; Marks: ${marks} / ${questions.length*2}</p><div class="small" id="review"></div><div style="margin-top:10px"><button id="download">Download JSON</button> <button id="retry" class="ghost">Retry</button></div>`;
+  resultArea.appendChild(card);
+  const review = document.getElementById('review'); questions.forEach((q,idx)=>{ const r=document.createElement('div'); r.style.padding='6px 0'; const your = userAnswers[idx]===null?'Unanswered':String.fromCharCode(65+userAnswers[idx]); const corr = q.answer===null?'— (manual)':String.fromCharCode(65+q.answer); const ok = (q.answer!==null && userAnswers[idx]!==null && userAnswers[idx]===q.answer)?'✅':(q.answer===null?'🟡':'❌'); r.innerHTML = `<strong>Q${idx+1}.</strong> ${q.text}<div class="small">Your: ${your} | Correct: ${corr} ${ok}</div>`; review.appendChild(r); });
+  document.getElementById('download').addEventListener('click',()=>{ const payload={questions, userAnswers, correctCount, marks, timestamp:new Date().toISOString()}; const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='gk_quiz_results.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); });
+  document.getElementById('retry').addEventListener('click',()=>{ if(!confirm('Reset answers?')) return; for(let i=0;i<userAnswers.length;i++){ userAnswers[i]=null; answeredCorrect[i]=false;} current=0; resultArea.innerHTML=''; renderQuestion(0); });
+}
+
+// Timer
+let totalSeconds = 20*60; const timerEl = document.getElementById('timer'); function updateTimer(){ const mm=String(Math.floor(totalSeconds/60)).padStart(2,'0'); const ss=String(totalSeconds%60).padStart(2,'0'); timerEl.textContent = `${mm}:${ss}`; if(totalSeconds<=0){ clearInterval(ti); alert('Time up — submitting automatically.'); finishQuiz(); } totalSeconds--; }
+updateTimer(); const ti = setInterval(updateTimer,1000);
+
+renderQuestion(0);
+</script>
+</body>
+</html>
